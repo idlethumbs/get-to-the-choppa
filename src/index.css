@@ -1,0 +1,292 @@
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Kanit:ital,wght@0,800;1,800&display=swap');
+@import 'leaflet/dist/leaflet.css';
+
+:root {
+  --primary: #0bf81e; /* Predator Green */
+  --primary-glow: rgba(11, 248, 30, 0.4);
+  --accent: #ff0b0b;  /* Heat Red */
+  --accent-glow: rgba(255, 11, 11, 0.6);
+  --bg-dark: #020502;
+  --bg-panel: rgba(5, 15, 5, 0.85);
+  --text-main: #b4dfb4;
+  --font-mono: 'Share Tech Mono', monospace;
+  --font-header: 'Kanit', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100vw;
+  height: 100vh;
+  background-color: var(--bg-dark);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  overflow: hidden;
+}
+
+/* CRT Scanlines overlays */
+body::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+  background-size: 100% 2px, 3px 100%;
+  pointer-events: none;
+  z-index: 999;
+}
+
+#root {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-layout {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center, rgba(10,30,10,0.8) 0%, rgba(2,5,2,1) 100%), url('/predator_bg.png') no-repeat center center;
+  background-size: cover;
+  position: relative;
+  z-index: 1;
+}
+
+.header {
+  padding: 1.5rem;
+  text-align: center;
+  z-index: 10;
+  border-bottom: 2px solid var(--primary);
+  box-shadow: 0 4px 15px var(--primary-glow);
+  background: var(--bg-panel);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.title-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.header h1 {
+  font-family: var(--font-header);
+  font-size: 2.8rem;
+  color: var(--accent);
+  text-transform: uppercase;
+  font-style: italic;
+  text-shadow: 0 0 10px var(--accent-glow), 0 0 20px var(--accent-glow);
+  letter-spacing: 2px;
+  margin-bottom: -0.5rem;
+  animation: flicker 4s infinite alternate;
+}
+
+.header p {
+  color: var(--primary);
+  font-size: 1rem;
+  letter-spacing: 4px;
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  position: relative;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 350px;
+  background: var(--bg-panel);
+  border-right: 1px solid var(--primary);
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  z-index: 10;
+  box-shadow: 5px 0 15px rgba(0,0,0,0.5);
+  overflow-y: auto;
+}
+
+.action-btn {
+  background: transparent;
+  border: 2px solid var(--accent);
+  color: var(--accent);
+  font-family: var(--font-header);
+  font-size: 1.5rem;
+  font-style: italic;
+  padding: 1rem 2rem;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 10px transparent, 0 0 10px var(--accent-glow);
+}
+
+.action-btn:hover {
+  background: var(--accent);
+  color: var(--bg-dark);
+  box-shadow: inset 0 0 20px rgba(0,0,0,0.5), 0 0 25px var(--accent-glow);
+  transform: scale(1.02);
+}
+
+.action-btn:active {
+  transform: scale(0.98);
+}
+
+.action-btn:disabled {
+  border-color: #555;
+  color: #555;
+  box-shadow: none;
+  cursor: not-allowed;
+  background: transparent;
+}
+
+.status-panel {
+  border: 1px solid var(--primary);
+  padding: 1rem;
+  background: rgba(0, 255, 0, 0.05);
+  border-radius: 4px;
+}
+
+.status-panel h2 {
+  color: var(--primary);
+  font-size: 1.2rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--primary-glow);
+  padding-bottom: 0.5rem;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.info-label {
+  color: #77a877;
+}
+
+.info-value {
+  color: var(--primary);
+  font-weight: bold;
+}
+
+.map-container {
+  flex: 1;
+  position: relative;
+  border: 4px solid var(--bg-panel);
+}
+
+/* Leaflet Dark mode overrides */
+.leaflet-container {
+  background: #0a0a0a !important;
+}
+
+.leaflet-tile-layer {
+  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}
+
+.target-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 200px;
+  height: 200px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.target-overlay::before, .target-overlay::after {
+  content: "";
+  position: absolute;
+  background: var(--accent);
+}
+
+.target-overlay::before { width: 2px; height: 30px; }
+.target-overlay::after { width: 30px; height: 2px; }
+
+@keyframes ping {
+  75%, 100% {
+    transform: translate(-50%, -50%) scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes flicker {
+  0%   { opacity: 1; }
+  5%   { opacity: 0.8; }
+  10%  { opacity: 1; }
+  15%  { opacity: 0.9; }
+  50%  { opacity: 1; text-shadow: 0 0 10px var(--accent-glow); }
+  52%  { opacity: 0.5; text-shadow: none; }
+  55%  { opacity: 1; text-shadow: 0 0 20px var(--accent-glow); }
+  100% { opacity: 1; }
+}
+
+.arnie-portrait {
+  width: 100%;
+  border: 2px solid var(--primary);
+  box-shadow: 0 0 15px var(--primary-glow);
+  margin-top: 1rem;
+  filter: contrast(120%) saturate(80%) sepia(30%) hue-rotate(80deg);
+}
+
+.loader {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(0, 255, 0, 0.3);
+  border-radius: 50%;
+  border-top-color: var(--primary);
+  animation: spin 1s ease-in-out infinite;
+  margin-right: 10px;
+  vertical-align: middle;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Custom Marker CSS */
+.choppa-marker {
+  width: 30px;
+  height: 30px;
+  background-color: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 20px var(--accent-glow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: blink 1s infinite alternate;
+}
+
+@keyframes blink {
+  0% { transform: scale(0.8); opacity: 0.6; }
+  100% { transform: scale(1.2); opacity: 1; }
+}
+
+.user-marker {
+  width: 20px;
+  height: 20px;
+  background-color: var(--primary);
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 0 10px var(--primary-glow);
+}
